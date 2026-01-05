@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Currency Rates (USD | EUR)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    table { border-collapse: collapse; width: 600px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #f4f4f4; }
+  </style>
+</head>
+<body>
+  <h1>Монгол банкны зарласан ханш</h1>
+
+  <!-- Table to display the data (optional) -->
+  <table id="ratesTable">
+    <thead>
+      <tr>
+        <th>Код</th>
+        <th>Нэр</th>
+        <th>Ханш</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    // Same endpoint as in your jQuery example
+    const url = "https://monxansh.appspot.com/xansh.json?currency=USD|EUR|CNY|RUB|JPY|GBP|CHF|KRW|HKD|AUD|CAD|SGD|SEK|XAU|XAG";
+
+    // Helper: add one row to the table
+    function addRow(row) {
+      const tbody = document.querySelector("#ratesTable tbody");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${row.code ?? ""}</td>
+        <td>${row.name ?? ""}</td>
+        <td>${row.rate ?? ""}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    // Fetch replaces jQuery.ajax; forEach replaces jQuery.each
+    fetch(url, { headers: { "Accept": "application/json" } })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data => {
+        // Your jQuery code assumes 'data' is an array
+        const rows = Array.isArray(data) ? data : [];
+        rows.forEach(row => {
+          // Same behavior: alert each code
+          // Optional: also render the row into the table
+          addRow(row);
+        });
+      })
+      .catch(err => {
+        console.error("Fetch error:", err);
+        alert("Failed to load currency rates.");
+      });
+  </script>
+</body>
+</html>
